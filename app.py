@@ -63,7 +63,7 @@ def process_document(path):
 
     ## Creating Agent
     llm = ChatGroq(model="openai/gpt-oss-20b",
-                   api_key=GROQ_API_KEY)
+                   api_key=st.secrets["GROQ_API_KEY"])
 
     #tool
     @tool
