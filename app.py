@@ -13,6 +13,16 @@ from langgraph.checkpoint.memory import InMemorySaver
 import streamlit as st
 
 
+try:
+    GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
+except Exception:
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+if not GROQ_API_KEY:
+    st.error("Groq API key is missing!")
+    st.stop()
+
+
 
 if "document_uploaded" not in st.session_state:
     st.session_state.document_uploaded = False
@@ -52,7 +62,8 @@ def process_document(path):
     st.session_state.vector_store = vector_db
 
     ## Creating Agent
-    llm = ChatGroq(model="openai/gpt-oss-20b")
+    llm = ChatGroq(model="openai/gpt-oss-20b",
+                   api_key=GROQ_API_KEY)
 
     #tool
     @tool
@@ -95,15 +106,14 @@ if not st.session_state.document_uploaded:
         with st.spinner("Processing..."):
             path = "./doc_files"
 
-            os.makedirs(path, exist_ok=True)#Create directory if it doesn't exist
+            os.makedirs(path, exist_ok=True)
             for file in uploaded:
                 file_path = os.path.join(path, file.name)
                 with open(file_path, "wb") as f:
                     f.write(file.getvalue())
 
             process_document(path)
-            st.rerun()# yea karne se variable honge vo refresh ho jayenge nayea value k liyea and UI reload ho jayega based on the new data
-
+            st.rerun()
 # Chat UI
 
 if st.session_state.document_uploaded and st.session_state.agent:
